@@ -18,10 +18,15 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  # The gate: typecheck · test · build · e2e. Runs on push and every PR.
-  test:
-    # Pinned: ubuntu-latest moved to 26.04, where Playwright has no Chromium build (Nov 2026).
-    runs-on: ubuntu-24.04
+  # typecheck, test, build and e2e: the shared flywheel gate (github.com/Chartres/flywheel-ci).
+  gate:
+    uses: Chartres/flywheel-ci/.github/workflows/web-gate.yml@main
+    secrets: inherit
+
+  # The Pages artifact. e2e rebuilds dist without the env, so the shipped dist is built here, last.
+  site:
+    needs: gate
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -30,26 +35,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
       - name: Build
         run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      # `--with-deps` runs apt and has hung for 15+ minutes on GitHub runners (27 Oct 2026).
-      # The browser download doesn't need apt; ubuntu-24.04 already carries Chromium's system
-      # libraries, so the deps step is capped and allowed to fail. If a library is ever really
-      # missing, the E2E step fails with a clear launch error rather than hanging.
-      - name: Install Playwright Chromium
-        timeout-minutes: 6
-        run: |
-          npx playwright install chromium
-          timeout 180 npx playwright install-deps chromium || echo "::warning::install-deps skipped (timed out or failed)"
-      - name: E2E (Playwright)
-        run: npm run e2e
       # The exact dist that gets uploaded must carry the Supabase config. Nothing may rebuild dist
-      # after this step (e2e rebuilt it without the env from Jul to Oct 2026).
+      # after this step.
       - name: Analytics bundle guard
         run: node scripts/check-analytics.mjs dist # flywheel:analytics-guard
       - uses: actions/upload-pages-artifact@v3
@@ -58,7 +50,7 @@ jobs:
 
   # Deploy only from a push to main — never from a PR.
   deploy:
-    needs: test
+    needs: site
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
