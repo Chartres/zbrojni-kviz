@@ -21,8 +21,8 @@ npm run typecheck   # tsc -b --noEmit
 npm test            # vitest run
 npm run e2e         # playwright test (builds + previews on :4173, writes shots to e2e/shots/)
 ```
-Gate: typecheck · test · build must pass (CI is `.github/workflows/deploy.yml`, shaped after
-`docs/standards/ci.template.yml`). Block only on these; e2e also runs in CI on every PR.
+Gate: typecheck · test · build must pass (CI is `.github/workflows/ci.yml`: the hub template's
+gate, then the Pages `site` and `deploy` jobs). Block only on these; e2e also runs in CI on every PR.
 
 ## Run / verify a change in the real app
 ```bash
@@ -40,7 +40,7 @@ persona with evidence, or the backlog with a `persona:?` tag.
 
 ## Release (the finish line — produces a storefront link)
 - **Web** → GitHub Pages at `https://zbrojnikviz.dravec.org` (`public/CNAME`). Deploy is automatic
-  on push to `main` via `.github/workflows/deploy.yml`. Platform env for the build:
+  on push to `main` via the `deploy` job in `.github/workflows/ci.yml`. Platform env for the build:
   `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (repo secrets; no-op locally/in tests).
 - Data source: `data/questions.json` (837 Q, MV ČR, zákon 90/2024 Sb.); regenerate via `npm run data`.
 
