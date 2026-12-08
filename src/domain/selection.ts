@@ -1,7 +1,7 @@
 import type { CategoryName, Question } from './types'
 import { ALL_QUESTIONS, getQuestion } from './questions'
 import { sample, shuffle, type Rng } from './rng'
-import { dueForReview, isMastered, statFor, type ProgressData } from './progress'
+import { isMastered, mistakeIds, statFor, type ProgressData } from './progress'
 
 export function normalizeForSearch(text: string): string {
   return text
@@ -44,8 +44,9 @@ function questionsFor(ids: number[]): Question[] {
   return ids.map(getQuestion).filter((q): q is Question => q !== undefined)
 }
 
-export function reviewQuestions(p: ProgressData): Question[] {
-  return questionsFor(dueForReview(p))
+/** "Opakovat chyby": the given ids (one round's misses), or every question last answered wrong. */
+export function reviewQuestions(p: ProgressData, ids = mistakeIds(p)): Question[] {
+  return questionsFor(ids)
 }
 
 export function bookmarkedQuestions(p: ProgressData): Question[] {

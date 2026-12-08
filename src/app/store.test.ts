@@ -197,6 +197,25 @@ describe('app store', () => {
     expect(s.session?.questions.map((q) => q.id)).toEqual([610, 611])
   })
 
+  it('Opakovat chyby holds the misses, not questions answered right once', () => {
+    let p = emptyProgress()
+    p = recordAnswer(p, 610, false, 10)
+    p = recordAnswer(p, 611, true, 20) // right once: not mastered, not a mistake
+    let s = start({ progress: p })
+    s = reducer(s, { type: 'startReview' })
+    expect(s.session?.questions.map((q) => q.id)).toEqual([610])
+  })
+
+  it('Opakovat chyby on the results screen drills that round\'s misses only', () => {
+    let p = emptyProgress()
+    p = recordAnswer(p, 600, false, 5) // an older miss from another round
+    p = recordAnswer(p, 610, false, 10)
+    let s = start({ progress: p })
+    s = reducer(s, { type: 'startReview', ids: [610] })
+    expect(s.mode).toBe('review')
+    expect(s.session?.questions.map((q) => q.id)).toEqual([610])
+  })
+
   it('toggles bookmarks in progress', () => {
     let s = start()
     s = reducer(s, { type: 'toggleBookmark', id: 3 })

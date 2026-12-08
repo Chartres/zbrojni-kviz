@@ -46,17 +46,17 @@ test('P2 Lucie: one retake left — a mock she fails, then her mistakes first', 
   await expect(page.getByRole('heading', { name: 'Chybné odpovědi (6)' })).toBeVisible()
   await page.screenshot({ path: 'e2e/shots/persona-lucie-exam-failed.png' })
 
-  // "Opakovat chyby" starts the review queue: her six misses come first. The queue also holds
-  // every question answered right only once (not yet mastered); see PERSONAS.md P2, gap.
+  // "Opakovat chyby" drills her six misses and nothing else.
   await page.getByRole('button', { name: 'Opakovat chyby' }).click()
-  await expect(page.getByText(/^01 \/ \d+$/)).toBeVisible()
+  await expect(page.getByText(/^01 \/ 6$/)).toBeVisible()
   for (let i = 0; i < 6; i++) {
     const stem = (await page.locator('h2').first().innerText()).trim()
     expect(missed).toContain(stem)
     if (i === 0) await page.screenshot({ path: 'e2e/shots/persona-lucie-review.png' })
     await answer(page, true)
-    await page.getByRole('button', { name: /^Další/ }).click()
+    await page.getByRole('button', { name: i === 5 ? 'Dokončit' : /^Další/ }).click()
   }
+  await expect(page.getByText('6 / 6')).toBeVisible()
 })
 
 test('P3 Tomáš: concealed carry needs 28 — 27 right passes the general licence, not the extended one', async ({ page }) => {
