@@ -2,7 +2,7 @@ import { AuthPanel } from '@/components/AuthPanel'
 import { useMemo } from 'react'
 import { useApp } from '@/app/AppContext'
 import { ALL_QUESTIONS } from '@/domain/questions'
-import { summary, needsReviewIds, liveStreak } from '@/domain/progress'
+import { summary, mistakeIds, liveStreak } from '@/domain/progress'
 import { weakCategories } from '@/domain/selection'
 import { LESSON_SIZE, isFoundationPhase } from '@/domain/lesson'
 import { timeSeed, makeRng } from '@/domain/rng'
@@ -17,7 +17,7 @@ export function HomeScreen() {
   const { state, dispatch } = useApp()
   const sum = useMemo(() => summary(state.progress, ALL_QUESTIONS), [state.progress])
   const reviewCount = useMemo(
-    () => needsReviewIds(state.progress).length,
+    () => mistakeIds(state.progress).length,
     [state.progress],
   )
   const weak = useMemo(

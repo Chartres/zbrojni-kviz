@@ -223,6 +223,11 @@ export function dueForReview(p: ProgressData): number[] {
   })
 }
 
+/** "Opakovat chyby": questions whose last answer was wrong, in review order. */
+export function mistakeIds(p: ProgressData): number[] {
+  return dueForReview(p).filter((id) => !statFor(p, id).lastCorrect)
+}
+
 export interface CategorySummary {
   total: number
   seen: number

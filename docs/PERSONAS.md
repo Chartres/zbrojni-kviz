@@ -54,14 +54,13 @@ word or two, and needs to drill her own mistakes, not start over.
 - **Journey (e2e — `personas.spec.ts` P2, `reading-aid.spec.ts`):**
   1. **Procvičovat** → **Zkušební test** → 24 of 30 → **Neprospěl(a)**, "Zbrojní oprávnění: 26 z
      30 ✗", **Chybné odpovědi (6)**.
-  2. **Opakovat chyby** → her six misses come first.
+  2. **Opakovat chyby** → her six misses, and only those.
   3. In law practice she turns on **Zvýraznit rozdíly** to see where long options differ.
 - **Done:** she passes the retake.
-- **Gap:** **Opakovat chyby** is the whole review queue, not her six misses: it holds every
-  question seen and not yet mastered (two right in a row), so after this mock it runs to 30
-  (`needsReviewIds`, `src/domain/progress.ts`). The misses come first, so the journey works if she
-  stops after six, but the label and the count promise less than they deliver. Product wording
-  is Pavol's call; this is the evidence for it.
+- **Fixed 8 Dec 2026:** **Opakovat chyby** used to start the whole review queue (every question
+  seen and not yet mastered), 30 questions after this mock. On the results screen it now drills
+  that round's misses; on home it holds the questions last answered wrong (`mistakeIds`,
+  `src/domain/progress.ts`). Questions answered right once still come back in lessons.
 
 ## P3 · Tomáš — concealed carry, so 28 not 26
 

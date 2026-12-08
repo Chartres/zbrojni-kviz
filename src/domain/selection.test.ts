@@ -71,7 +71,7 @@ describe('buildPractice', () => {
 })
 
 describe('reviewQuestions', () => {
-  it('returns the spaced-repetition queue as full questions', () => {
+  it('returns the questions last answered wrong as full questions', () => {
     let p = emptyProgress()
     p = recordAnswer(p, 2, false, 50)
     p = recordAnswer(p, 3, false, 90)

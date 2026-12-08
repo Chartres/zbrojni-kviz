@@ -102,7 +102,7 @@ export type Action =
   | { type: 'startLesson'; rng: Rng }
   | { type: 'resumeLesson' }
   | { type: 'startPractice'; rng: Rng }
-  | { type: 'startReview' }
+  | { type: 'startReview'; ids?: number[] }
   | { type: 'startBookmarks'; rng: Rng }
   | { type: 'startWeakDrill'; rng: Rng }
   | { type: 'startCase'; slug: string }
@@ -227,7 +227,7 @@ export function reducer(state: AppState, action: Action): AppState {
     }
 
     case 'startReview':
-      return begin(state, 'review', reviewQuestions(state.progress))
+      return begin(state, 'review', reviewQuestions(state.progress, action.ids))
 
     case 'startBookmarks':
       return begin(
