@@ -78,7 +78,7 @@ resets quietly after a missed day. Events: `key_action` `qotd_optin`, `qotd_opto
 `npm run build` = `tsc -b && vite build && node scripts/prerender.mjs`. Prerender writes a static,
 crawlable page per okruh, per question (`/otazka/<id>/`), `/zkouska/`, the sitemap, and a
 noindex copy of the app shell at `/instruktor/` (Pages has no SPA fallback). CI
-(`.github/workflows/deploy.yml`) runs typecheck, unit tests, build and e2e on every PR, and deploys
+(`.github/workflows/ci.yml`) runs typecheck, unit tests, build and e2e on every PR, and deploys
 `dist/` to Pages on push to `main`.
 
 ## Analytics
