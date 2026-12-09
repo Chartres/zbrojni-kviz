@@ -15,11 +15,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-# The Pages deploy below (moved here from deploy.yml) needs these; the deploy job widens contents.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 # Per ref, and never cancel a run on main: one shared group let a PR push cancel main's
 # deploy (autoskola, Oct 2026). A newer push to a PR still supersedes the older run.
 concurrency:
@@ -39,57 +36,3 @@ jobs:
     # with:
     #   working-directory: app # if package.json is not at the repo root
 
-  # The Pages artifact. e2e rebuilds dist without the env, so the shipped dist is built here, last.
-  site:
-    needs: gate
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Build
-        run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      # The exact dist that gets uploaded must carry the Supabase config. Nothing may rebuild dist
-      # after this step.
-      - name: Analytics bundle guard
-        run: node scripts/check-analytics.mjs dist # flywheel:analytics-guard
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-          include-hidden-files: true # public/.well-known/security.txt
-
-  # Deploy only from a push to main — never from a PR.
-  deploy:
-    needs: site
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write # the release tag below
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
-      # FLYWHEEL-STANDARD §5: tag the deployed commit deploy-<yyyy-mm-dd>[-n] (UTC). Same logic as
-      # flywheel scripts/release-tag.sh deploy; never moves a tag, a re-run adds none. A tag pushed
-      # with GITHUB_TOKEN triggers no workflow.
-      - uses: actions/checkout@v7
-      - name: Tag the deployed commit
-        run: |
-          remote=$(git ls-remote --tags origin)
-          awk -v s="$GITHUB_SHA" '$1==s && $2 ~ /^refs\/tags\/deploy-/ {f=1} END {exit !f}' <<<"$remote" && exit 0
-          base=deploy-$(date -u +%F)
-          n=$(grep -cE "refs/tags/$base(-[0-9]+)?$" <<<"$remote" || true)
-          name=$base; [ "$n" -gt 0 ] && name=$base-$((n + 1))
-          git push origin "$GITHUB_SHA:refs/tags/$name"
-          echo "tagged $name"
