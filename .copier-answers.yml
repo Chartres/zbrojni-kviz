@@ -6,4 +6,6 @@ kind: web
 lang: cs
 license: MIT
 name: Zbrojní kvíz
+omit:
+- privacy-page
 slug: zbrojni-kviz
