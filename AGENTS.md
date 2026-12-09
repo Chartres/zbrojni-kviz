@@ -39,9 +39,11 @@ only when it names the persona journey it serves and the step it improves. No ma
 persona with evidence, or the backlog with a `persona:?` tag.
 
 ## Release (the finish line — produces a storefront link)
-- **Web** → GitHub Pages at `https://zbrojnikviz.dravec.org` (`public/CNAME`). Deploy is automatic
-  on push to `main` via the `deploy` job in `.github/workflows/ci.yml`. Platform env for the build:
-  `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (repo secrets; no-op locally/in tests).
+- **Web** → Cloudflare Pages project `zbrojnikviz` at `https://zbrojnikviz.dravec.org`, connected by the
+  hub's `connect-pages` workflow. Cloudflare builds and deploys every push to `main` itself; every PR
+  gets a preview URL (`<hash>.zbrojnikviz.pages.dev`, which the signals client does not count).
+  Platform env for the build (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) lives on the
+  Cloudflare project; CI keeps the repo secrets for the gate (no-op locally/in tests).
 - Data source: `data/questions.json` (837 Q, MV ČR, zákon 90/2024 Sb.); regenerate via `npm run data`.
 
 ## Analytics (Common Platform)
